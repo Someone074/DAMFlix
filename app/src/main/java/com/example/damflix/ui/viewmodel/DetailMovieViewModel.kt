@@ -2,6 +2,7 @@ package com.example.damflix.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.damflix.R
 import com.example.damflix.data.repository.MovieRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +30,7 @@ class DetailMovieViewModel(
             if (resultado != null) {
                 _uiState.value = DetailUiState.Exito(resultado)
             } else {
-                _uiState.value = DetailUiState.Error("Película no encontrada.")
+                _uiState.value = DetailUiState.Error(R.string.movie_notfound)
             }
         }
     }

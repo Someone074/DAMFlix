@@ -27,6 +27,19 @@
 
     <!-- MovieCatalog -->
     <string name="text_favorite">Favorito</string>
+    <string name="movie_details">%1$s • %2$d</string>
+
+    <!-- DetailMovieScreen -->
+    <string name="text_director">Director/a: %1$s</string>
+    <string name="text_anio">Año de estreno: %1$s</string>
+    <string name="text_watched">Estado: Vista</string>
+    <string name="text_notwatched">Estado: Pendiente</string>
+    <string name="text_loading">Cargando datos de Room en segundo plano...</string>
+    <string name="btn_comeback">Volver al Catálogo</string>
+    <string name="ico_desc_comeback">Volver</string>
+
+    <!-- DetailMovieViewModel -->
+    <string name="movie_notfound">Película no encontrada.</string>
 
     <!-- Caracteres especiales y escapado -->
     <!--string name="label_user_profile">User\'s Profile</string-->

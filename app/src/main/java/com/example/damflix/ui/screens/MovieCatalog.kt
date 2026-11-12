@@ -53,7 +53,7 @@ fun MovieCatalog(
                     // El Modifier separa la distancia entre la información de la película y del botón de "Favorito"
                     Column (modifier = Modifier.weight(1f)) {
                         Text(text = pelicula.titulo, style = MaterialTheme.typography.titleMedium)
-                        Text(text = "${pelicula.director} • ${pelicula.anio}", style = MaterialTheme.typography.bodySmall)
+                        Text(text = stringResource(id = R.string.movie_details, pelicula.director, pelicula.anio), style = MaterialTheme.typography.bodySmall)
                     }
                     Modifier.weight(1f)
                     IconButton(onClick = { viewModel.conmutarFavorito(pelicula) }) {
