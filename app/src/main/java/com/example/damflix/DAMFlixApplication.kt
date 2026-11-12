@@ -1,8 +1,8 @@
 package com.example.damflix
 
 import android.app.Application
-import com.example.damflix.model.MovieRepository
-import com.example.damflix.model.AppDatabase
+import com.example.damflix.data.repository.MovieRepository
+import com.example.damflix.data.local.AppDatabase
 
 class DAMFlixApplication : Application() {
 

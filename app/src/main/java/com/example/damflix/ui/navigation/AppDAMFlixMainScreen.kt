@@ -57,7 +57,7 @@ import com.example.damflix.R
 import com.example.damflix.ui.screens.MovieCatalog
 import com.example.damflix.ui.screens.MovieForm
 import com.example.damflix.ui.screens.StartScreen
-import com.example.damflix.viewmodel.MovieViewModel
+import com.example.damflix.ui.viewmodel.MovieViewModel
 import kotlinx.coroutines.launch
 
 sealed class Ruta(val path: String, val label: String, val icon: ImageVector) {

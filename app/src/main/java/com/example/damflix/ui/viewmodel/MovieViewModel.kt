@@ -1,9 +1,9 @@
-package com.example.damflix.viewmodel
+package com.example.damflix.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.damflix.model.MovieRepository
-import com.example.damflix.model.PeliculaEntity
+import com.example.damflix.data.repository.MovieRepository
+import com.example.damflix.data.local.PeliculaEntity
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn

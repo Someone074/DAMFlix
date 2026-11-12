@@ -1,8 +1,8 @@
-package com.example.damflix.viewmodel
+package com.example.damflix.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.example.damflix.model.MovieRepository
+import com.example.damflix.data.repository.MovieRepository
 
 class MovieViewModelFactory(
     private val repository: MovieRepository

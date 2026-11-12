@@ -1,5 +1,7 @@
-package com.example.damflix.model
+package com.example.damflix.data.repository
 
+import com.example.damflix.data.local.PeliculaDao
+import com.example.damflix.data.local.PeliculaEntity
 import kotlinx.coroutines.flow.Flow
 
 class MovieRepository(private val dao: PeliculaDao) {

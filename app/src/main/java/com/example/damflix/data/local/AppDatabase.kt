@@ -1,4 +1,4 @@
-package com.example.damflix.model
+package com.example.damflix.data.local
 
 import android.content.Context
 import androidx.room.Database

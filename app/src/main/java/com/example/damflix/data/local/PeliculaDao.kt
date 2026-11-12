@@ -1,4 +1,4 @@
-package com.example.damflix.model
+package com.example.damflix.data.local
 
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow

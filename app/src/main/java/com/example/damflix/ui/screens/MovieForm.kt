@@ -23,7 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.damflix.R
-import com.example.damflix.viewmodel.MovieViewModel
+import com.example.damflix.ui.viewmodel.MovieViewModel
 
 @Composable
 fun MovieForm(

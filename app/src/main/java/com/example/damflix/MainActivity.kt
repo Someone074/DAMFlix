@@ -11,9 +11,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.damflix.ui.navigation.AppDAMFlixMainScreen
-import com.example.damflix.viewmodel.MovieViewModel
+import com.example.damflix.ui.viewmodel.MovieViewModel
 import com.example.damflix.ui.theme.DAMFlixTheme
-import com.example.damflix.viewmodel.MovieViewModelFactory
+import com.example.damflix.ui.viewmodel.MovieViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
