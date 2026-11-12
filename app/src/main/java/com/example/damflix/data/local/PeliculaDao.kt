@@ -18,4 +18,8 @@ interface PeliculaDao {
 
     @Delete
     suspend fun eliminar(pelicula: PeliculaEntity)
+
+    // Consulta por identificador único
+    @Query("SELECT * FROM peliculas WHERE id = :id")
+    suspend fun obtenerPorId(id: Int): PeliculaEntity?
 }

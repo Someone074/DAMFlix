@@ -15,4 +15,9 @@ class MovieRepository(private val dao: PeliculaDao) {
     suspend fun actualizar(pelicula: PeliculaEntity) {
         dao.actualizar(pelicula)
     }
+
+    // Función para obtener una película por medio de su ID
+    suspend fun obtenerPorId(id: Int): PeliculaEntity? {
+        return dao.obtenerPorId(id)
+    }
 }

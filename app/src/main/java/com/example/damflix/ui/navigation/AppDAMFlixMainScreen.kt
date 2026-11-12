@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Details
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Menu
@@ -42,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,14 +51,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.damflix.DAMFlixApplication
 import com.example.damflix.R
+import com.example.damflix.ui.screens.DetailMovieScreen
 import com.example.damflix.ui.screens.MovieCatalog
 import com.example.damflix.ui.screens.MovieForm
 import com.example.damflix.ui.screens.StartScreen
+import com.example.damflix.ui.viewmodel.DetailMovieViewModel
+import com.example.damflix.ui.viewmodel.DetailMovieViewModelFactory
 import com.example.damflix.ui.viewmodel.MovieViewModel
 import kotlinx.coroutines.launch
 
@@ -64,6 +73,11 @@ sealed class Ruta(val path: String, val label: String, val icon: ImageVector) {
     object Inicio: Ruta(path = "inicio", label = "Inicio", icon = Icons.Filled.Home)
     object Listado: Ruta(path = "listado", label = "Listado", icon = Icons.Filled.List)
     object Formulario: Ruta(path = "formulario", label = "Añadir", icon = Icons.Filled.Add)
+
+    // Ruta dinámica con parámetro de ID (en minúsculas)
+    object Detalle: Ruta("detalle/{peliculaId}", "Detalle", Icons.Filled.Details) {
+        fun crearRuta(peliculaId: Int) = "detalle/$peliculaId"
+    }
 }
 
 @SuppressLint("ViewModelConstructorInComposable")
@@ -220,9 +234,12 @@ fun AppDAMFlixMainScreen(viewModel: MovieViewModel) {
                     }
                 }
                 composable(Ruta.Listado.path) {
-                    Column {
-                        MovieCatalog(viewModel = viewModel)
-                    }
+                    MovieCatalog(
+                        viewModel = viewModel,
+                        onPeliculaClick = { peliculaId ->
+                            navController.navigate(Ruta.Detalle.crearRuta(peliculaId))
+                        }
+                    )
                 }
                 composable(Ruta.Formulario.path) {
                     Column {
@@ -235,6 +252,31 @@ fun AppDAMFlixMainScreen(viewModel: MovieViewModel) {
                             }
                         )
                     }
+                }
+
+                // Detalle con lectura del argumento peliculaId e inyección del ViewModel
+                composable(
+                    route = Ruta.Detalle.path,
+                    arguments = listOf(
+                        navArgument("peliculaId") {
+                            type = NavType.IntType
+                        }
+                    )
+                ) { backStackEntry ->
+                    val id = backStackEntry.arguments?.getInt("peliculaId") ?: 0
+
+                    val context = LocalContext.current
+                    val app = context.applicationContext as DAMFlixApplication
+
+                    val detalleViewModel: DetailMovieViewModel = viewModel(
+                        factory = DetailMovieViewModelFactory(app.repository)
+                    )
+
+                    DetailMovieScreen(
+                        peliculaId = id,
+                        viewModel = detalleViewModel,
+                        onVolver = { navController.popBackStack() }
+                    )
                 }
             }
         }

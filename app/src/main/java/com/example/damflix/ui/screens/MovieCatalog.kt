@@ -1,5 +1,6 @@
 package com.example.damflix.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,7 +29,10 @@ import com.example.damflix.R
 import com.example.damflix.ui.viewmodel.MovieViewModel
 
 @Composable
-fun MovieCatalog(viewModel: MovieViewModel) {
+fun MovieCatalog(
+    viewModel: MovieViewModel,
+    onPeliculaClick: (Int) -> Unit,
+) {
     val peliculas by viewModel.listaPeliculas.collectAsStateWithLifecycle()
     
     LazyColumn(
@@ -37,7 +41,11 @@ fun MovieCatalog(viewModel: MovieViewModel) {
         verticalArrangement = Arrangement.spacedBy(15.dp)
     ) {
         items(items = peliculas, key = { p -> p.id }) { pelicula ->
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onPeliculaClick(pelicula.id) }
+            ) {
                 Row(
                     modifier = Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
