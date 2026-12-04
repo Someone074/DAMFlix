@@ -12,7 +12,7 @@ class FirestorePeliculaRepository(
 ) {
     private val coleccionPeliculas = db.collection("peliculas")
 
-    // 1. READ (Listado reactivo en tiempo real)
+    // READ (Listado reactivo en tiempo real)
     fun observarPeliculas(): Flow<List<PeliculaCloud>> = callbackFlow {
         val listener = coleccionPeliculas.addSnapshotListener { snapshot, error ->
             if (error != null) {
@@ -26,19 +26,19 @@ class FirestorePeliculaRepository(
         awaitClose { listener.remove() }
     }
 
-    // 2. READ (Consulta puntual de un documento por su ID)
+    // READ (Consulta puntual de un documento por su ID)
     suspend fun obtenerPorId(id: String): PeliculaCloud? {
         if (id.isEmpty()) return null
         val snapshot = coleccionPeliculas.document(id).get().await()
         return snapshot.toObject(PeliculaCloud::class.java)
     }
 
-    // 3. CREATE (Inserción de nuevo documento en la nube)
+    // CREATE (Inserción de nuevo documento en la nube)
     suspend fun guardarPelicula(pelicula: PeliculaCloud) {
         coleccionPeliculas.add(pelicula).await()
     }
 
-    // 4a. UPDATE PARCIAL (Modifica solo el campo 'esFavorita')
+    // UPDATE PARCIAL (Modifica solo el campo 'esFavorita')
     suspend fun conmutarFavorito(pelicula: PeliculaCloud) {
         if (pelicula.id.isNotEmpty()) {
             coleccionPeliculas.document(pelicula.id)
@@ -47,7 +47,7 @@ class FirestorePeliculaRepository(
         }
     }
 
-    // 4b. UPDATE COMPLETO (Sobrescribe los datos editados de una película existente)
+    // UPDATE COMPLETO (Sobrescribe los datos editados de una película existente)
     suspend fun actualizarPelicula(pelicula: PeliculaCloud) {
         if (pelicula.id.isNotEmpty()) {
             coleccionPeliculas.document(pelicula.id)
@@ -56,7 +56,7 @@ class FirestorePeliculaRepository(
         }
     }
 
-    // 5. DELETE (Eliminación del documento en Firestore)
+    // DELETE (Eliminación del documento en Firestore)
     suspend fun eliminarPelicula(peliculaId: String) {
         if (peliculaId.isNotEmpty()) {
             coleccionPeliculas.document(peliculaId).delete().await()
