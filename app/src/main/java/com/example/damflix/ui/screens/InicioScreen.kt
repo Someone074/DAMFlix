@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.example.damflix.R
 
 @Composable
-fun StartScreen() {
+fun InicioScreen() {
     Spacer(modifier = Modifier.height(12.dp))
 
     LazyVerticalGrid(

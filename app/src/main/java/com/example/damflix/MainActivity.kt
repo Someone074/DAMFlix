@@ -4,43 +4,35 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.damflix.ui.navigation.AppDAMFlixMainScreen
-import com.example.damflix.ui.viewmodel.MovieViewModel
 import com.example.damflix.ui.theme.DAMFlixTheme
-import com.example.damflix.ui.viewmodel.MovieViewModelFactory
+import com.example.damflix.ui.viewmodel.ExplorarViewModel
+import com.example.damflix.ui.viewmodel.ExplorarViewModelFactory
+import com.example.damflix.ui.viewmodel.FirestorePeliculaViewModel
+import com.example.damflix.ui.viewmodel.FirestorePeliculaViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Contenedor global de la aplicación
         val app = application as DAMFlixApplication
 
-        // Fábrica con repositorio Singleton almacenado en Application
-        val factory = MovieViewModelFactory(app.repository)
+        // Fábricas de ambos ViewModels
+        val firestoreFactory = FirestorePeliculaViewModelFactory(app.repository)
+        val explorarFactory = ExplorarViewModelFactory(app.repository)
 
         setContent {
             DAMFlixTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(innerPadding)
-                    ) {
-                        // Obtención/Mantenimiento del ViewModel (retenido ante rotaciones mediante la fábrica)
-                        val viewModel: MovieViewModel = viewModel(factory = factory)
+                // Instancias de los ViewModels
+                val firestoreViewModel: FirestorePeliculaViewModel = viewModel(factory = firestoreFactory)
+                val explorarViewModel: ExplorarViewModel = viewModel(factory = explorarFactory)
 
-                        // Pantalla principal con el ViewModel
-                        AppDAMFlixMainScreen(viewModel = viewModel)
-                    }
-                }
+                AppDAMFlixMainScreen(
+                    firestoreViewModel = firestoreViewModel,
+                    explorarViewModel = explorarViewModel
+                )
             }
         }
     }

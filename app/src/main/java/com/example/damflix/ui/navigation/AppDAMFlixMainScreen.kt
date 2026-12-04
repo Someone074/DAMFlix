@@ -13,10 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Details
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,8 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,39 +45,26 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.damflix.DAMFlixApplication
 import com.example.damflix.R
-import com.example.damflix.ui.screens.DetailMovieScreen
-import com.example.damflix.ui.screens.MovieCatalog
-import com.example.damflix.ui.screens.MovieForm
-import com.example.damflix.ui.screens.StartScreen
-import com.example.damflix.ui.viewmodel.DetailMovieViewModel
-import com.example.damflix.ui.viewmodel.DetailMovieViewModelFactory
-import com.example.damflix.ui.viewmodel.MovieViewModel
+import com.example.damflix.ui.screens.DetallePeliculaCloudScreen
+import com.example.damflix.ui.screens.FormularioPeliculaCloudScreen
+import com.example.damflix.ui.screens.ListaPeliculasCloudScreen
+import com.example.damflix.ui.screens.ExplorarScreen
+import com.example.damflix.ui.screens.InicioScreen
+import com.example.damflix.ui.viewmodel.ExplorarViewModel
+import com.example.damflix.ui.viewmodel.FirestorePeliculaViewModel
 import kotlinx.coroutines.launch
-
-sealed class Ruta(val path: String, val label: String, val icon: ImageVector) {
-    object Inicio: Ruta(path = "inicio", label = "Inicio", icon = Icons.Filled.Home)
-    object Listado: Ruta(path = "listado", label = "Listado", icon = Icons.Filled.List)
-    object Formulario: Ruta(path = "formulario", label = "Añadir", icon = Icons.Filled.Add)
-
-    // Ruta dinámica con parámetro de ID (en minúsculas)
-    object Detalle: Ruta("detalle/{peliculaId}", "Detalle", Icons.Filled.Details) {
-        fun crearRuta(peliculaId: Int) = "detalle/$peliculaId"
-    }
-}
 
 @SuppressLint("ViewModelConstructorInComposable")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppDAMFlixMainScreen(viewModel: MovieViewModel) {
+fun AppDAMFlixMainScreen(firestoreViewModel: FirestorePeliculaViewModel, explorarViewModel: ExplorarViewModel) {
     val navController = rememberNavController()
 
     // Estado del Drawer (Abierto / Cerrado)
@@ -94,9 +75,9 @@ fun AppDAMFlixMainScreen(viewModel: MovieViewModel) {
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val rutaActual = navBackStackEntry?.destination?.route
-    val opcionesMenu = listOf(Ruta.Inicio, Ruta.Listado, Ruta.Formulario)
+    val opcionesMenu = listOf(Ruta.Inicio, Ruta.Catalogo, Ruta.Formulario, Ruta.Explorar)
 
-    val peliculas by viewModel.listaPeliculas.collectAsStateWithLifecycle()
+    val peliculas by firestoreViewModel.listaPeliculas.collectAsStateWithLifecycle()
 
     // Nº de películas vistas
     val nVistas = remember(peliculas) { peliculas.count { it.esVista } }
@@ -118,6 +99,8 @@ fun AppDAMFlixMainScreen(viewModel: MovieViewModel) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
+                        Spacer(modifier = Modifier.height(40.dp))
+
                         Image(
                             painter = painterResource(id = R.drawable.user_avatar),
                             contentDescription = stringResource(R.string.avatar_desc),
@@ -154,8 +137,8 @@ fun AppDAMFlixMainScreen(viewModel: MovieViewModel) {
                 // Opciones editables del menú
                 opcionesMenu.forEach { opcion ->
                     NavigationDrawerItem(
-                        icon = { Icon(opcion.icon, contentDescription = opcion.label) },
-                        label = { Text(opcion.label) },
+                        icon = { Icon(opcion.icon, contentDescription = stringResource(opcion.labelResId)) },
+                        label = { Text(stringResource(opcion.labelResId)) },
                         selected = rutaActual == opcion.path,
                         onClick = {
                             // Cierre asíncrono del panel
@@ -181,26 +164,19 @@ fun AppDAMFlixMainScreen(viewModel: MovieViewModel) {
             topBar = {
                 TopAppBar(
                     title = {
-                        Text(
-                            text = stringResource(id = R.string.app_name),
-                            color = Color.White,
-                            fontSize = 40.sp, // Para cambiar el tamaño de la letra
-                            fontWeight = FontWeight.Bold, // Negrita
-                            textAlign = TextAlign.Center, // Centrado
-                            // Ocupar el ancho disponible para destacar el centrado
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)
-                        )
+                        Column {
+                            Spacer(modifier = Modifier.height(40.dp))
+                            Text(
+                                text = stringResource(id = R.string.app_name),
+                                color = Color.White,
+                                fontSize = 40.sp, // Para cambiar el tamaño de la letra
+                                fontWeight = FontWeight.Bold, // Negrita
+                                textAlign = TextAlign.Center, // Centrado
+                                // Ocupar el ancho disponible para destacar el centrado
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp)
+                            )
+                        }
                     },
-                    /*
-                        Puse el botón como un FloatingActionButton por estética
-                        Igualmente, dejé el código del botón como lo pedían los requisitos aquí:
-
-                        navigationIcon = {
-                            IconButton(onClick = { coroutineScope.launch { drawerState.open() } }) {
-                                Icon(Icons.Default.Menu, contentDescription = "Abrir Menú") // Aquí se quitaría el texto harcodeado
-                            }
-                        },
-                     */
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer
                     )
@@ -225,57 +201,70 @@ fun AppDAMFlixMainScreen(viewModel: MovieViewModel) {
         ) { innerPadding ->
             NavHost(
                 navController = navController,
-                startDestination = Ruta.Inicio.path,
+                startDestination = Ruta.Catalogo.path,
                 modifier = Modifier.padding(innerPadding)
             ) {
-                composable(Ruta.Inicio.path) {
-                    Column {
-                        StartScreen()
-                    }
+                composable(Ruta.Inicio.path) { InicioScreen() }
+
+                composable(Ruta.Catalogo.path) {
+                    ListaPeliculasCloudScreen(
+                        viewModel = firestoreViewModel,
+                        onPeliculaClick = { id -> navController.navigate(Ruta.Detalle.crearRuta(id)) },
+                        onEditarClick = { id -> navController.navigate(Ruta.Editar.crearRuta(id)) }
+                    )
                 }
-                composable(Ruta.Listado.path) {
-                    MovieCatalog(
-                        viewModel = viewModel,
-                        onPeliculaClick = { peliculaId ->
-                            navController.navigate(Ruta.Detalle.crearRuta(peliculaId))
+
+                // Alta (Modo Creación)
+
+                composable(Ruta.Formulario.path) {
+                    FormularioPeliculaCloudScreen(
+                        viewModel = firestoreViewModel,
+                        onOperacionCompletada = {
+                            navController.navigate(Ruta.Catalogo.path) {
+                                /*
+                                    Cuando terminamos de dar de alta una película, la aplicación vuelva al catálogo y elimine el formulario anterior de la pila de navegación.
+                                    Así, cuando volvamos a seleccionar la opción de añadir una película, podremos acceder nuevamente al formulario.
+                                */
+                                popUpTo(Ruta.Formulario.path) {
+                                    inclusive = true
+                                }
+                                launchSingleTop = true
+                            }
                         }
                     )
                 }
-                composable(Ruta.Formulario.path) {
-                    Column {
-                        MovieForm(
-                            viewModel = viewModel,
-                            onPeliculaGuardada = {
-                                navController.navigate(Ruta.Listado.path) {
-                                    popUpTo(Ruta.Inicio.path) { saveState = true }
-                                }
-                            }
-                        )
-                    }
+
+                // Edición (Modo Update completo pasando peliculaId)
+                composable(
+                    route = Ruta.Editar.path,
+                    arguments = listOf(navArgument("peliculaId") { type = NavType.StringType })
+                ) { backStackEntry ->
+                    val id = backStackEntry.arguments?.getString("peliculaId") ?: ""
+                    FormularioPeliculaCloudScreen(
+                        peliculaId = id,
+                        viewModel = firestoreViewModel,
+                        onOperacionCompletada = { navController.popBackStack() }
+                    )
                 }
 
-                // Detalle con lectura del argumento peliculaId e inyección del ViewModel
+                // Detalle (Consulta por ID en Firestore)
                 composable(
                     route = Ruta.Detalle.path,
-                    arguments = listOf(
-                        navArgument("peliculaId") {
-                            type = NavType.IntType
-                        }
-                    )
+                    arguments = listOf(navArgument("peliculaId") { type = NavType.StringType })
                 ) { backStackEntry ->
-                    val id = backStackEntry.arguments?.getInt("peliculaId") ?: 0
-
-                    val context = LocalContext.current
-                    val app = context.applicationContext as DAMFlixApplication
-
-                    val detalleViewModel: DetailMovieViewModel = viewModel(
-                        factory = DetailMovieViewModelFactory(app.repository)
-                    )
-
-                    DetailMovieScreen(
+                    val id = backStackEntry.arguments?.getString("peliculaId") ?: ""
+                    DetallePeliculaCloudScreen(
                         peliculaId = id,
-                        viewModel = detalleViewModel,
+                        viewModel = firestoreViewModel,
                         onVolver = { navController.popBackStack() }
+                    )
+                }
+
+                // Explorar API REST (Retrofit + TVMaze)
+                composable(Ruta.Explorar.path) {
+                    ExplorarScreen(
+                        viewModel = explorarViewModel,
+                        onPeliculaImportada = { navController.navigate(Ruta.Catalogo.path) }
                     )
                 }
             }
