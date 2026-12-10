@@ -11,6 +11,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.damflix.R
+import com.example.damflix.ui.components.CaratulaPeliculaImage
+import com.example.damflix.ui.components.VisorCamaraCapture
 import com.example.damflix.ui.viewmodel.FirestorePeliculaViewModel
 
 @Composable
@@ -22,6 +24,9 @@ fun FormularioPeliculaCloudScreen(
 ) {
     val peliculaExistente by viewModel.peliculaSeleccionada.collectAsStateWithLifecycle()
     val esModoEdicion = peliculaId.isNotBlank()
+    var posterUrl by remember { mutableStateOf("") }
+    var trailerUrl by remember { mutableStateOf("") }
+    var mostrarCamara by remember { mutableStateOf(false) }
 
     // Cargamos la película si estamos en modo edición
     LaunchedEffect(peliculaId) {
@@ -45,6 +50,8 @@ fun FormularioPeliculaCloudScreen(
                 director = p.director
                 anioTexto = p.anio.toString()
                 esVista = p.esVista
+                posterUrl = p.posterUrl
+                trailerUrl = p.trailerUrl
             }
         }
     }
@@ -66,6 +73,46 @@ fun FormularioPeliculaCloudScreen(
                 id = if (esModoEdicion) R.string.titulo_editar_pelicula else R.string.titulo_nueva_pelicula
             ),
             style = MaterialTheme.typography.headlineMedium
+        )
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            CaratulaPeliculaImage(
+                posterUrl = posterUrl,
+                tituloPelicula = titulo.ifBlank { "Nueva" },
+                ancho = 72.dp,
+                alto = 104.dp
+            )
+
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { mostrarCamara = !mostrarCamara },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(text = stringResource(R.string.btn_abrir_camara))
+                }
+            }
+        }
+
+        if (mostrarCamara) {
+            VisorCamaraCapture(
+                onFotoCapturada = { nuevaUri ->
+                    posterUrl = nuevaUri
+                    mostrarCamara = false
+                },
+                onCancelar = { mostrarCamara = false }
+            )
+        }
+
+        OutlinedTextField(
+            value = trailerUrl,
+            onValueChange = { trailerUrl = it },
+            label = { Text(stringResource(R.string.label_trailer_url)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
         )
 
         CampoEntrada(titulo, { titulo = it }, R.string.label_titulo, KeyboardType.Text)
@@ -93,7 +140,9 @@ fun FormularioPeliculaCloudScreen(
                                 titulo = titulo,
                                 director = director,
                                 anio = anio,
-                                esVista = esVista
+                                esVista = esVista,
+                                posterUrl = posterUrl,
+                                trailerUrl = trailerUrl
                             )
                         )
                     } else {
@@ -101,7 +150,9 @@ fun FormularioPeliculaCloudScreen(
                             titulo = titulo,
                             director = director,
                             anio = anio,
-                            esVista = esVista
+                            esVista = esVista,
+                            posterUrl = posterUrl,
+                            trailerUrl = trailerUrl
                         )
                     }
                     onOperacionCompletada()

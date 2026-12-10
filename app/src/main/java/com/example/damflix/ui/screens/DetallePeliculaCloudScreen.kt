@@ -1,6 +1,8 @@
 package com.example.damflix.ui.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -12,6 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.damflix.R
+import com.example.damflix.ui.components.CaratulaPeliculaImage
+import com.example.damflix.ui.components.ReproductorTrailerView
 import com.example.damflix.ui.viewmodel.FirestorePeliculaViewModel
 
 @Composable
@@ -30,7 +34,9 @@ fun DetallePeliculaCloudScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Button(onClick = onVolver) {
             Icon(
@@ -50,31 +56,41 @@ fun DetallePeliculaCloudScreen(
                 CircularProgressIndicator()
             }
         } else {
+            val p = pelicula!!
             Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = pelicula!!.titulo,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Carátula ampliada renderizada con Coil
+                    CaratulaPeliculaImage(
+                        posterUrl = p.posterUrl,
+                        tituloPelicula = p.titulo,
+                        ancho = 100.dp,
+                        alto = 148.dp
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(R.string.detalle_director, pelicula!!.director),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        text = stringResource(R.string.detalle_anio, pelicula!!.anio),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        text = stringResource(id =
-                            if (pelicula!!.esVista) R.string.estado_vista
-                            else R.string.estado_pendiente
-                        ),
-                        style = MaterialTheme.typography.bodySmall
-                    )
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(text = p.titulo, style = MaterialTheme.typography.headlineSmall)
+                        Text(text = stringResource(R.string.detalle_director, p.director))
+                        Text(text = stringResource(R.string.detalle_anio, p.anio))
+                        Text(
+                            text = stringResource(
+                                id = if (p.esVista) R.string.estado_vista else R.string.estado_pendiente
+                            )
+                        )
+                    }
                 }
             }
+
+            // Sección de reproducción multimedia con Media3 ExoPlayer
+            Text(
+                text = stringResource(R.string.titulo_seccion_trailer),
+                style = MaterialTheme.typography.titleMedium
+            )
+
+            ReproductorTrailerView(trailerUrl = p.trailerUrl)
         }
     }
 }

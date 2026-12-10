@@ -93,4 +93,19 @@ dependencies {
     // Cliente HTTP Retrofit y Convertidor JSON (Gson)
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
+
+    // COIL: Carga asíncrona de imágenes y caché automática en Jetpack Compose
+    implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // CAMERAX: API moderna de Jetpack para previsualización y captura fotográfica
+    val cameraxVersion = "1.7.0"
+    implementation("androidx.camera:camera-core:$cameraxVersion")
+    implementation("androidx.camera:camera-camera2:$cameraxVersion")
+    implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
+    implementation("androidx.camera:camera-view:$cameraxVersion")
+
+    // MEDIA3 (EXOPLAYER): Reproductor multimedia oficial de Android
+    val media3Version = "1.11.1"
+    implementation("androidx.media3:media3-exoplayer:$media3Version")
+    implementation("androidx.media3:media3-ui:$media3Version")
 }
